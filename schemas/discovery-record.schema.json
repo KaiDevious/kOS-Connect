@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kos.example/connect/discovery-record.schema.json",
+  "$id": "https://raw.githubusercontent.com/KaiDevious/kOS-Connect/main/schemas/discovery-record.schema.json",
   "title": "kOS Connect Discovery Record",
   "description": "Minimal, unauthenticated mDNS/manual discovery metadata. Never treat this record as identity proof.",
   "type": "object",
