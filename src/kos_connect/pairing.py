@@ -55,13 +55,27 @@ class PairingCoordinator:
         self,
         ttl_seconds: int = DEFAULT_TTL_SECONDS,
         clock: Callable[[], float] = time.monotonic,
+        max_pending: int = 256,
     ) -> None:
         if not 1 <= ttl_seconds <= DEFAULT_TTL_SECONDS:
             raise ValueError("ttl_seconds must be between 1 and 180")
+        if max_pending < 1:
+            raise ValueError("max_pending must be positive")
         self._ttl = ttl_seconds
         self._clock = clock
+        self._max_pending = max_pending
         self._requests: dict[str, PairingRequest] = {}
         self._lock = threading.RLock()
+
+    def _prune_expired(self) -> None:
+        now = self._clock()
+        expired = [
+            request_id
+            for request_id, request in self._requests.items()
+            if not request.consumed and now >= request.expires_monotonic
+        ]
+        for request_id in expired:
+            del self._requests[request_id]
 
     def create_request(
         self, device_id: str, requested_capabilities: Iterable[str]
@@ -87,6 +101,10 @@ class PairingCoordinator:
             expires_at=expires.isoformat(),
         )
         with self._lock:
+            self._prune_expired()
+            pending = sum(not item.consumed for item in self._requests.values())
+            if pending >= self._max_pending:
+                raise PairingError("too many pending pairing requests")
             self._requests[request_id] = record
         return {
             "schema_version": "0.1.0",
@@ -106,6 +124,14 @@ class PairingCoordinator:
         granted_capabilities: Iterable[str] = (),
     ) -> dict[str, object]:
         """Record a receiver-side user decision; approval is never implicit."""
+        if not isinstance(approved, bool):
+            raise PairingError("approved must be an explicit boolean decision")
+        if not isinstance(nonce, str):
+            raise PairingError("nonce must be a string")
+        try:
+            supplied_digest = hashlib.sha256(nonce.encode("ascii")).digest()
+        except UnicodeEncodeError as exc:
+            raise PairingError("nonce must be ASCII") from exc
         grants = frozenset(granted_capabilities)
         with self._lock:
             record = self._requests.get(request_id)
@@ -116,7 +142,6 @@ class PairingCoordinator:
             if self._clock() >= record.expires_monotonic:
                 del self._requests[request_id]
                 raise PairingError("pairing request has expired")
-            supplied_digest = hashlib.sha256(nonce.encode("ascii")).digest()
             if not hmac.compare_digest(record.nonce_digest, supplied_digest):
                 raise PairingError("pairing request nonce does not match")
             if not approved and grants:
