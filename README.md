@@ -22,4 +22,4 @@ Do not expose the reference state machine to a network or treat its nonce as aut
 
 Discovery is untrusted. Pairing always requires explicit approval on the receiving device. Cloud services are optional; local pairing must work without an account or internet connection.
 
-The shared route and authorization draft lives in [kOS-Core](https://github.com/KaiDevious/kOS-Core/blob/feature/core-foundation/docs/protocols/local-api-surface.md).
+The shared route and authorization draft lives in [kOS-Core](https://github.com/KaiDevious/kOS-Core/blob/main/docs/protocols/local-api-surface.md).
