@@ -68,6 +68,24 @@ class PairingCoordinatorTests(unittest.TestCase):
         with self.assertRaises(PairingError):
             self.coordinator.create_request("device-123", ["admin_shell"])
 
+    def test_pending_request_limit_is_enforced(self):
+        coordinator = PairingCoordinator(ttl_seconds=30, clock=self.clock, max_pending=1)
+        coordinator.create_request("device-1", [])
+        with self.assertRaisesRegex(PairingError, "too many"):
+            coordinator.create_request("device-2", [])
+
+    def test_expired_pending_request_is_pruned_before_limit_check(self):
+        coordinator = PairingCoordinator(ttl_seconds=30, clock=self.clock, max_pending=1)
+        coordinator.create_request("device-1", [])
+        self.clock.advance(31)
+        request = coordinator.create_request("device-2", [])
+        self.assertEqual(request["requester_device_id"], "device-2")
+
+    def test_decision_must_be_explicit_boolean(self):
+        request = self.request()
+        with self.assertRaisesRegex(PairingError, "explicit boolean"):
+            self.coordinator.decide(request["request_id"], request["nonce"], "yes")
+
 
 class TrustStoreTests(unittest.TestCase):
     def setUp(self):
