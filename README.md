@@ -21,3 +21,5 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 Do not expose the reference state machine to a network or treat its nonce as authentication. A production implementation requires the authenticated transport and first-pairing identity verification described in [the transport profile](docs/transport-profile.md), platform-backed identity keys, durable revocation, and independent security review.
 
 Discovery is untrusted. Pairing always requires explicit approval on the receiving device. Cloud services are optional; local pairing must work without an account or internet connection.
+
+The shared route and authorization draft lives in [kOS-Core](https://github.com/KaiDevious/kOS-Core/blob/feature/core-foundation/docs/protocols/local-api-surface.md).
