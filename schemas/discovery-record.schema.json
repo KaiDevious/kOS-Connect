@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kos.example/connect/discovery-record.schema.json",
+  "title": "kOS Connect Discovery Record",
+  "description": "Minimal, unauthenticated mDNS/manual discovery metadata. Never treat this record as identity proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "protocol_version",
+    "device_id",
+    "display_name",
+    "port"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "kos-connect"
+    },
+    "protocol_version": {
+      "type": "string",
+      "pattern": "^\\\\d+\\\\.\\\\d+$"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "local_pairing",
+          "file_transfer",
+          "appearance_sync",
+          "notification_preferences_sync",
+          "game_save_sync"
+        ]
+      }
+    }
+  }
+}
