@@ -9,7 +9,7 @@ using the resulting decision to enroll a device.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
@@ -72,7 +72,7 @@ class PairingCoordinator:
         expired = [
             request_id
             for request_id, request in self._requests.items()
-            if not request.consumed and now >= request.expires_monotonic
+            if now >= request.expires_monotonic
         ]
         for request_id in expired:
             del self._requests[request_id]
@@ -151,9 +151,7 @@ class PairingCoordinator:
             if not grants.issubset(SUPPORTED_CAPABILITIES):
                 raise PairingError("unsupported capability grant")
 
-            self._requests[request_id] = PairingRequest(
-                **{**record.__dict__, "consumed": True}
-            )
+            self._requests[request_id] = replace(record, consumed=True)
             return {
                 "schema_version": "0.1.0",
                 "request_id": request_id,
